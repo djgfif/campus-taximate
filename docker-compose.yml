@@ -42,8 +42,10 @@ services:
       APP_DEMO_RESET_DATABASE: "true"
       # 시연은 모의 결제기를 쓰므로 토스 키를 비운다.
       TOSS_SECRET_KEY: ""
+    # 시연은 이 컴퓨터에서만 연다. 모든 주소([::])로 열면 WSL2 localhost 중계(wslrelay)가
+    # [::1]:8080을 가로채 http://localhost:8080 연결이 끊긴다. 카카오 지도는 localhost만 허용한다.
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     volumes:
       - taximate-uploads:/app/uploads
 

@@ -14,3 +14,6 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD를 .env에 넣어 주세요}
       APP_DEMO_RESET_DATABASE: "false"
       TOSS_SECRET_KEY: ${TOSS_SECRET_KEY:?TOSS_SECRET_KEY를 .env에 넣어 주세요}
+    # 운영은 외부 접속을 받으므로 시연의 127.0.0.1 묶음을 대신한다.
+    ports: !override
+      - "8080:8080"
