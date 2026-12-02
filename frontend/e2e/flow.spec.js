@@ -42,6 +42,18 @@ const DEMO_ACTIONS = {
   '하루 뒤': ['/api/demo/advance', { minutes: 1440 }],
 }
 
+async function reloadAndWaitState(page) {
+  const stateLoaded = page.waitForResponse(
+    (r) => new URL(r.url()).pathname === '/api/state' && r.request().method() === 'GET' && r.ok(),
+    { timeout: 15000 },
+  )
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await stateLoaded
+  if (/\/parties\/\d+/.test(page.url())) {
+    await expect(page.locator('.trip-status-pill').or(page.getByLabel('실제 요금'))).toBeVisible({ timeout: 15000 })
+  }
+}
+
 async function demo(page, action) {
   const spec = DEMO_ACTIONS[action]
   expect(spec, `알 수 없는 시연 동작: ${action}`).toBeTruthy()
@@ -50,8 +62,9 @@ async function demo(page, action) {
   expect(response.status(), `${action} 응답`).toBeLessThan(400)
   if (action === '일행 만들기') {
     await expect(page).toHaveURL(/\/parties\/\d+/, { timeout: 15000 })
+    await expect(page.locator('.trip-status-pill')).toBeVisible({ timeout: 15000 })
   } else {
-    await page.reload()
+    await reloadAndWaitState(page)
   }
 }
 
@@ -63,6 +76,15 @@ async function currentParty(page) {
   return state.parties[0]
 }
 
+async function advanceUntil(page, predicate, label) {
+  for (let i = 0; i < 30; i++) {
+    if (await predicate(await currentParty(page))) break
+    const response = await page.request.post('/api/demo/advance', { data: { minutes: 5 }, timeout: 60000 })
+    expect(response.status(), label).toBeLessThan(400)
+  }
+  await reloadAndWaitState(page)
+}
+
 async function boardingState(page, partyId) {
   const response = await page.request.get(`/api/parties/${partyId}/boarding-code`)
   expect(response.ok(), '본인 탑승 인증 상태 조회').toBeTruthy()
@@ -71,12 +93,17 @@ async function boardingState(page, partyId) {
 
 async function callTaxiWhenReady(page) {
   // 호출 버튼은 부를 수 있을 때만 나타난다. 그 전에는 카드에 언제 부를 수 있는지가 쓰여 있다.
+  await advanceUntil(page, (p) => Boolean(p.canCall), '택시 호출 가능 시각까지 이동')
   const button = page.getByRole('button', { name: '택시 불렀어요', exact: true })
-  for (let i = 0; i < 30 && !(await button.isVisible()); i++) await demo(page, '5분 뒤')
-  await expect(button).toBeVisible()
+  await expect(button).toBeVisible({ timeout: 15000 })
   await expect(button).toBeEnabled()
+  const callResponse = page.waitForResponse(
+    (r) => /\/api\/parties\/\d+\/call$/.test(new URL(r.url()).pathname) && r.request().method() === 'POST',
+    { timeout: 15000 },
+  )
   await button.click()
-  await expect(page.getByRole('dialog', { name: '기사님께 보여 줄 화면' })).toBeVisible()
+  expect((await callResponse).status(), '택시 호출 응답').toBeLessThan(400)
+  await expect(page.getByRole('dialog', { name: '기사님께 보여 줄 화면' })).toBeVisible({ timeout: 15000 })
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog', { name: '기사님께 보여 줄 화면' })).toBeHidden()
 }
@@ -119,9 +146,9 @@ test('승차 지점 요청부터 이의 기간과 정산 완료까지 화면으�
   await demo(page, '다른 일행이 움직이기')
   await page.getByRole('button', { name: '운행 시작', exact: true }).click()
 
+  await advanceUntil(page, (p) => Boolean(p.canSettle), '실제 요금 입력 가능 시각까지 이동')
   const amount = page.getByLabel('실제 요금')
-  for (let i = 0; i < 30 && !(await amount.isVisible()); i++) await demo(page, '5분 뒤')
-  await expect(amount).toBeVisible()
+  await expect(amount).toBeVisible({ timeout: 15000 })
   // 예상 합계보다 조금 더 나온 현실적인 요금. 1.5배를 넘으면 관리자 검토로 가므로 그 안에서 고른다.
   const riding = await currentParty(page)
   await amount.fill(String(riding.expectedTotal + 700))
@@ -165,6 +192,7 @@ test('서로 다른 사용자 화면에서 번호 공개·탑승 인증·명시�
   await page.getByRole('textbox', { name: /^도착지/ }).fill('역전 버스 정류장')
   await page.locator('.places button').first().click()
   await page.getByRole('checkbox').first().check()
+  await expect(page.getByText(/^[\d,]+원 이하$/)).toBeVisible()
   await page.locator('.foot').getByRole('button', { name: '일행 찾기' }).click()
   await expect(page.getByRole('heading', { name: '같이 탈 학생을 찾고 있어요' })).toBeVisible()
   await demo(page, '일행 만들기')
