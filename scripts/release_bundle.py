@@ -9,7 +9,7 @@ import subprocess
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-ROOT_FILES = {"README.md", "pom.xml", "mvnw", "mvnw.cmd", ".gitignore", ".gitattributes", ".dockerignore", ".nvmrc", ".env.example", "compose.yml", "docker-compose.yml", "Dockerfile"}
+ROOT_FILES = {"README.md", "pom.xml", "mvnw", "mvnw.cmd", ".gitignore", ".gitattributes", ".dockerignore", ".nvmrc", ".env.example", "compose.yml", "docker-compose.yml", "docker-compose.prod.yml", "docker-compose.lan.yml", "Dockerfile", "start.bat"}
 SOURCE_DIRS = {"matching-engine", "server", "frontend", "scripts", "docs", ".github", ".mvn"}
 EXPERIMENT_DIRS = {"java", "templates", "tests", "reports", "baseline"}
 EXTENSIONS = {".java", ".xml", ".yml", ".yaml", ".js", ".jsx", ".mjs", ".css", ".json", ".md", ".txt", ".csv", ".ps1", ".py", ".svg", ".html", ".properties", ".sql", ".sh", ".cmd", ".bat", ".jar"}

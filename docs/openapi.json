@@ -4,6 +4,12 @@
     "title": "OpenAPI definition",
     "version": "v0"
   },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:18089",
+      "description": "Generated server url"
+    }
+  ],
   "paths": {
     "/api/members/{memberId}/avoid": {
       "put": {
@@ -367,6 +373,57 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/OrderView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/payment-methods": {
+      "get": {
+        "tags": [
+          "payment-method-controller"
+        ],
+        "operationId": "list",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PaymentMethodView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "payment-method-controller"
+        ],
+        "operationId": "register",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentMethodView"
                 }
               }
             }
@@ -872,6 +929,55 @@
         "responses": {
           "200": {
             "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/parties/{id}/settlement/confirm-and-pay": {
+      "post": {
+        "tags": [
+          "api-controller"
+        ],
+        "operationId": "confirmAndPay",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmAndPayBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmAndPayView"
+                }
+              }
+            }
           }
         }
       }
@@ -2066,6 +2172,58 @@
         }
       }
     },
+    "/api/places/search": {
+      "get": {
+        "tags": [
+          "place-search-controller"
+        ],
+        "operationId": "search",
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": ""
+            }
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "format": "double"
+            }
+          },
+          {
+            "name": "lon",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "format": "double"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Place"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/payments/orders/{orderId}": {
       "get": {
         "tags": [
@@ -2244,7 +2402,7 @@
         "tags": [
           "boarding-case-controller"
         ],
-        "operationId": "list",
+        "operationId": "list_1",
         "parameters": [
           {
             "name": "partyId",
@@ -2464,6 +2622,29 @@
         }
       }
     },
+    "/api/me/conversations": {
+      "get": {
+        "tags": [
+          "api-controller"
+        ],
+        "operationId": "conversations",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ConversationView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/joins": {
       "get": {
         "tags": [
@@ -2609,6 +2790,37 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/Progress"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/demo/parties/{id}/payer-code": {
+      "get": {
+        "tags": [
+          "demo-controller"
+        ],
+        "operationId": "payerCode",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayerCode"
                 }
               }
             }
@@ -2967,6 +3179,30 @@
           }
         }
       }
+    },
+    "/api/payment-methods/{id}": {
+      "delete": {
+        "tags": [
+          "payment-method-controller"
+        ],
+        "operationId": "delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3288,7 +3524,9 @@
             "type": "string",
             "enum": [
               "PREPAY",
-              "ADDITIONAL"
+              "ADDITIONAL",
+              "POSTPAID",
+              "COMPENSATION"
             ]
           }
         }
@@ -3307,7 +3545,9 @@
             "type": "string",
             "enum": [
               "PREPAY",
-              "ADDITIONAL"
+              "ADDITIONAL",
+              "POSTPAID",
+              "COMPENSATION"
             ]
           },
           "status": {
@@ -3345,6 +3585,10 @@
           },
           "holdReason": {
             "type": "string"
+          },
+          "settlementRevision": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -3367,6 +3611,43 @@
           "amount": {
             "type": "integer",
             "format": "int64"
+          }
+        }
+      },
+      "RegisterBody": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "billingKey": {
+            "type": "string",
+            "writeOnly": true
+          },
+          "cardLabel": {
+            "type": "string"
+          }
+        }
+      },
+      "PaymentMethodView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "cardLabel": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "registeredAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -3482,6 +3763,69 @@
             "maxLength": 500,
             "minLength": 0,
             "type": "string"
+          }
+        }
+      },
+      "ConfirmAndPayBody": {
+        "required": [
+          "amount",
+          "orderId",
+          "revision"
+        ],
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "paymentKey": {
+            "type": "string"
+          }
+        }
+      },
+      "ConfirmAndPayView": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "$ref": "#/components/schemas/OrderView"
+          },
+          "partyStatus": {
+            "type": "string",
+            "enum": [
+              "CONFIRMED",
+              "SETTLING",
+              "COMPLETED",
+              "UNSETTLED",
+              "CANCELED",
+              "PREPAYING",
+              "READY",
+              "AWAITING_FARE",
+              "OBJECTION_WINDOW",
+              "REVIEW_PENDING",
+              "SETTLED",
+              "DISSOLVED",
+              "NOT_OPERATED",
+              "FARE_MISSING",
+              "RIDE_UNCONFIRMED",
+              "PAYER_PENDING"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "processing": {
+            "type": "boolean"
+          },
+          "settled": {
+            "type": "boolean"
           }
         }
       },
@@ -3622,6 +3966,10 @@
               "RIDE_UNCONFIRMED",
               "PAYER_PENDING"
             ]
+          },
+          "paymentFlowVersion": {
+            "type": "integer",
+            "format": "int32"
           },
           "anchorName": {
             "type": "string"
@@ -3849,6 +4197,36 @@
           "mockPayoutAmount": {
             "type": "integer",
             "format": "int64"
+          },
+          "myConfirmed": {
+            "type": "boolean"
+          },
+          "confirmedCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalRidersToConfirm": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "autoFinalizeAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expectedPayoutAmount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "collectedPayoutAmount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "unpaidAmount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "payable": {
+            "type": "boolean"
           }
         }
       },
@@ -4399,6 +4777,28 @@
           }
         }
       },
+      "Place": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "lat": {
+            "type": "number",
+            "format": "double"
+          },
+          "lon": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "ChatView": {
         "type": "object",
         "properties": {
@@ -4690,6 +5090,61 @@
           }
         }
       },
+      "ConversationView": {
+        "type": "object",
+        "properties": {
+          "partyId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "routeLabel": {
+            "type": "string"
+          },
+          "departureAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "CONFIRMED",
+              "SETTLING",
+              "COMPLETED",
+              "UNSETTLED",
+              "CANCELED",
+              "PREPAYING",
+              "READY",
+              "AWAITING_FARE",
+              "OBJECTION_WINDOW",
+              "REVIEW_PENDING",
+              "SETTLED",
+              "DISSOLVED",
+              "NOT_OPERATED",
+              "FARE_MISSING",
+              "RIDE_UNCONFIRMED",
+              "PAYER_PENDING"
+            ]
+          },
+          "memberCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lastMessage": {
+            "type": "string"
+          },
+          "lastMessageAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "unreadChat": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "writable": {
+            "type": "boolean"
+          }
+        }
+      },
       "Point": {
         "type": "object",
         "properties": {
@@ -4912,11 +5367,17 @@
           },
           "displayDirection": {
             "type": "string",
-            "description": "홈 등교/하교 탭에 쓰는 표시 방향. 공통 승차(FROM_HUB)라도 학교 쪽으로 가면 TO_SCHOOL.",
             "enum": [
               "FROM_HUB",
               "TO_SCHOOL"
             ]
+          },
+          "myShare": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "payer": {
+            "type": "boolean"
           }
         }
       },
@@ -4926,6 +5387,14 @@
           "timeout": {
             "type": "integer",
             "format": "int64"
+          }
+        }
+      },
+      "PayerCode": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
           }
         }
       },
@@ -5174,11 +5643,17 @@
             "type": "integer",
             "format": "int64"
           },
+          "settlementRevision": {
+            "type": "integer",
+            "format": "int32"
+          },
           "purpose": {
             "type": "string",
             "enum": [
               "PREPAY",
-              "ADDITIONAL"
+              "ADDITIONAL",
+              "POSTPAID",
+              "COMPENSATION"
             ]
           },
           "status": {
