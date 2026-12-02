@@ -1,0 +1,10 @@
+# 같은 와이파이의 휴대폰·다른 PC에서 시연에 접속할 때만 덧붙인다.
+#   PowerShell: $env:TAXIMATE_LAN_IP = "192.168.0.12"   # ipconfig의 Wi-Fi IPv4 주소
+#               docker compose -f docker-compose.yml -f docker-compose.lan.yml up -d --build
+# 0.0.0.0으로 열면 WSL2 localhost 중계(wslrelay)가 127.0.0.1:8080을 가로채
+# 이 컴퓨터의 localhost 접속이 끊기므로, 와이파이 주소 하나만 더 연다.
+# 카카오 지도 타일은 카카오 콘솔에 등록된 주소(현재 localhost)에서만 뜬다.
+services:
+  app:
+    ports:
+      - "${TAXIMATE_LAN_IP:?TAXIMATE_LAN_IP에 이 컴퓨터의 와이파이 IPv4 주소를 넣어 주세요}:8080:8080"

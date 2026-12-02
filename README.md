@@ -54,6 +54,8 @@ docker compose up --build
 
 Flyway가 DB 구조를 만들고, 시연은 시계를 앞으로 돌리므로 켤 때마다 DB를 비우고 시작합니다. 비우는 것은 시연 모드이면서 DB 주소가 이 컴퓨터이거나 `app.demo.reset-database=true`로 시연 전용 DB라고 명시했을 때뿐이며, 시연 DB는 운영 DB와 다른 저장소(`taximate-demo-mysql`)를 씁니다. 시연 MySQL은 이 컴퓨터의 3307 포트로도 열립니다(사용자·비밀번호 `taximate`).
 
+시연 서버는 이 컴퓨터(`127.0.0.1`, `[::1]`)에서만 열립니다. 모든 주소로 열면 Windows의 WSL2 localhost 중계가 같은 포트를 가로채 `http://localhost:8080` 연결이 끊기기 때문입니다. 같은 와이파이의 휴대폰에서 접속하려면 와이파이 IPv4 주소(`ipconfig`)를 `TAXIMATE_LAN_IP`에 넣고 `docker compose -f docker-compose.yml -f docker-compose.lan.yml up -d --build`로 띄운 뒤 `http://<그 주소>:8080`에 접속합니다. 카카오 지도 타일은 카카오 콘솔에 등록된 `localhost`에서만 뜹니다.
+
 시연은 `app.payment.simulated=true`로 외부 결제가 없는 모의 결제기를 쓰고, 그래서 `docker-compose.yml`이 `TOSS_SECRET_KEY`를 비웁니다. 키가 있다는 이유로 모의·실제 결제기를 자동 전환하지 않습니다. 메모리 DB(H2)로 도는 `demo` 단독 프로필은 자동 테스트(E2E·부하 시험)용입니다.
 
 API 문서는 시연 실행 중 `http://localhost:8080/swagger-ui.html`에서 볼 수 있습니다.
