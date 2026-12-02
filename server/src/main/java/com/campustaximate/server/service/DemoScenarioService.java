@@ -272,7 +272,7 @@ public class DemoScenarioService {
             }
             long objector=current.members().stream().filter(m->sample(m.memberId(),actor)&&m.memberId()!=p.payerId()).mapToLong(PartyService.MemberView::memberId).findFirst()
                     .orElseThrow(()->ApiException.conflict("DEMO_NO_SAMPLES","요금 이의를 낼 샘플이 필요해요."));
-            settlements.objectToFare(objector,p.id(),"시연: 안내받은 금액과 달라 영수증 확인을 요청해요.");
+            settlements.objectToFare(objector,p.id(),"안내받은 금액과 달라 영수증 확인을 요청해요.");
             return progress(actor,"샘플이 요금 이의를 냈어요. 시연 관리자 계정으로 전환해 판정할 수 있어요.");
         });
     }

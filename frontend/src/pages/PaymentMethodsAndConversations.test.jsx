@@ -176,8 +176,10 @@ describe('요청 작성 중 결제수단 가드', () => {
   })
 
   const fillRoute = async () => {
-    fireEvent.change(await screen.findByLabelText('시연 출발지'), { target: { value: '0' } })
-    fireEvent.change(screen.getByLabelText('시연 도착지'), { target: { value: '0' } })
+    fireEvent.change(await screen.findByRole('textbox', { name: /^출발지/ }), { target: { value: '정문' } })
+    fireEvent.click(await screen.findByRole('button', { name: '정문' }))
+    fireEvent.change(screen.getByRole('textbox', { name: /^도착지/ }), { target: { value: '역전' } })
+    fireEvent.click(await screen.findByRole('button', { name: '역전' }))
     await screen.findAllByRole('checkbox')
   }
 

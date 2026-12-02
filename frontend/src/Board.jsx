@@ -97,7 +97,7 @@ function JoinSheet({ card, config, onClose, onJoined }) {
         {card.people.map((p, i) => <span key={i} className="join-person"><Avatar name={p.nickname} size={36} /><b>{p.nickname}</b>{p.profile && <small>{p.profile}</small>}</span>)}
       </div>
       <p className="sub">{card.anchorName} · {card.meetingPoint}에서 {formatTime(card.departureAt)}에 출발해요.</p>
-      <PlaceField label="내릴 곳" value={place} center={center.lat ? center : null} onChange={setPlace} samples={config?.demo ? config.sampleDropoffs || [] : []} />
+      <PlaceField label="내릴 곳" value={place} center={center.lat ? center : null} onChange={setPlace} placeSearch={config?.placeSearch} samples={config?.demo ? config.sampleDropoffs || [] : []} />
       <label className="field">일행에게 한마디 (선택)<input maxLength={100} value={memo} placeholder="예: 검은 백팩 멨어요" onChange={(e) => setMemo(e.target.value)} /></label>
       {error && <p role="alert">{error}</p>}
       <p className="note">{postpaid

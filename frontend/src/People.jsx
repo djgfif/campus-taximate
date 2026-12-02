@@ -28,13 +28,13 @@ export function trustLine(person) {
 }
 
 /** 운행이 끝난 뒤 같이 탄 사람에게 칭찬을 남긴다. 나쁜 평가는 없고, 문제는 신고로 처리한다. */
-export function PraiseSection({ partyId, now }) {
+export function PraiseSection({ partyId, now, className = '' }) {
   const [people, setPeople] = usePeople(partyId, now)
   const [target, setTarget] = useState(null)
   const others = people.filter((p) => !p.me)
   if (others.length === 0) return null
   return (
-    <section className="praise" aria-label="같이 탄 사람 칭찬">
+    <section className={`praise ${className}`.trim()} aria-label="같이 탄 사람 칭찬">
       <h2 className="block-title">같이 탄 사람에게 고마움 전하기</h2>
       <ul>
         {others.map((p) => (

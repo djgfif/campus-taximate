@@ -185,7 +185,7 @@ export default function PaymentMethodsPage({ config, onBack, tabBar }) {
             )}
             {chosenProvider === 'SIMULATED' ? (
               <div className="payment-form">
-                <p className="note">시연용 모의 카드예요. 실제로 돈이 나가지 않아요.</p>
+                <p className="note">테스트 결제수단이에요. 실제 금액은 청구되지 않아요.</p>
                 <label className="field">
                   <span className="field-label">카드 이름</span>
                   <input value={testLabel} maxLength={40} onChange={(e) => setTestLabel(e.target.value)} />

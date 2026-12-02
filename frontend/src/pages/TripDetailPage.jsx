@@ -168,10 +168,11 @@ export default function TripDetailPage({ party, now, myId, config, run, onUpdate
               />
 
               {['READY', 'RIDE_UNCONFIRMED', 'AWAITING_FARE'].includes(party.status) && (
-                <BoardingCodePanel party={party} now={now} onUpdated={onUpdated} demo={!!config?.demo} />
+                <BoardingCodePanel party={party} now={now} onUpdated={onUpdated}
+                  demo={Boolean(config?.demo && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('demoHint') === '1')} />
               )}
 
-              {party.payer && (
+              {party.payer && !party.calledAt && (
                 <Btn className="line" onClick={() => setDriver(true)}>기사님께 보여 줄 화면</Btn>
               )}
 

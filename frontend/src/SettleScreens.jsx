@@ -162,7 +162,7 @@ export function settlementWindow(party, now) {
   const deadline = settlement?.objectionDeadlineAt
   const financialHold = party.reviewReason === 'RIDE_FINANCIAL_HOLD'
   const open = Boolean(settlement && !financialHold && SETTLING_STATUSES.includes(party.status) && new Date(now) < new Date(deadline))
-  const canObject = open && !(isPostpaidParty(party) && postpaidDone(settlement))
+  const canObject = open && !party.payer && !(isPostpaidParty(party) && postpaidDone(settlement))
   return { deadline, financialHold, open, canObject }
 }
 
@@ -256,7 +256,7 @@ export function PostpaidConfirmCard({ party, myId, now, onUpdated, clientKey = i
     ]} />
     {overdue && <Say tone="stop-tone">결제 기한이 지났어요. 결제를 마치면 새 요청 제한이 풀려요.</Say>}
     {!payable && <Say tone="stop-tone">관리자 검토나 탑승 조사가 끝난 뒤 결제할 수 있어요.</Say>}
-    {order.simulated && <p className="note">시연용 모의 결제예요. 실제 돈은 나가지 않아요.</p>}
+    {order.simulated && <p className="note">테스트 결제 환경이에요. 실제 금액은 청구되지 않아요.</p>}
     <Btn disabled={!payable || busy} onClick={pay}>{won(order.amount)} 확인하고 결제</Btn>
     {notice && <p role="status">{notice}</p>}
     {error && <p role="alert">{error}</p>}

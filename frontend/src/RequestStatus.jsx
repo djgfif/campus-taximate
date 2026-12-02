@@ -78,7 +78,6 @@ export function Waiting({ latest, config, now, run, onMenu, onPush, tabBar }) {
       </section>
       <div className="block">
         {latest.mode==='INSTANT'&&<Say>{config?.instantMatching?.matchMinutes??5}분 동안 같이 탈 사람을 찾아요. 확정되면 예상 출발 시각을 알려 드려요.</Say>}
-        {config?.demo && <p className="note">시연 시각 {formatDateTime(current)}</p>}
         <Situation insight={latest.insight} now={current} />
         {onPush && pushUndecided() && (
           <Say tone="calm" title="화면을 닫아도 결과를 받으려면"

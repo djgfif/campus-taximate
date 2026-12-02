@@ -74,7 +74,7 @@ public class DemoService {
                     var party=partyService.openParties(memberId).getFirst();
                     sampleChat(memberId,party,DemoTalk.greet(party.id()));
                     if(party.payer()!=(role==Role.PAYER)) throw ApiException.conflict("DEMO_ROLE_MISMATCH","기존 대기 요청과 매칭되어 선택한 역할과 달라요. 현재 일행의 역할을 확인해 주세요.");
-                    return new MatchOutcome(status,party.payer()?"일행이 만들어졌어요. 내가 결제자예요.":"일행이 만들어졌어요. 나는 일행원이에요. 선결제를 체험해 보세요.");
+                    return new MatchOutcome(status,party.payer()?"일행이 만들어졌어요. 내가 결제자예요.":"일행이 만들어졌어요. 나는 동승자예요.");
                 }
                 return new MatchOutcome(status,"조건이 맞는 일행이 없어 미성사로 끝났습니다.");
             }

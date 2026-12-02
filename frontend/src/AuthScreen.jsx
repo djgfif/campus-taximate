@@ -1,8 +1,7 @@
 import React, { useId, useState } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
-import DemoAccounts from './DemoAccounts.jsx'
 import { api } from './api.js'
-import { Brand, Btn, Fold, Say, Screen, toast } from './ui.jsx'
+import { Brand, Btn, Say, Screen, toast } from './ui.jsx'
 
 /** 첫 화면: 로고, 이 서비스가 하는 일, 지금 할 일. */
 function AuthHero({ title, lead }) {
@@ -61,7 +60,7 @@ export default function AuthScreen({ config, onLogin }) {
       setStep('code')
       if (result?.demoCode) {
         setCode(result.demoCode)
-        setInfo('시연 서버는 메일을 보내지 않아 코드를 바로 넣었어요.')
+        setInfo('인증 코드를 자동으로 입력했어요.')
       } else {
         setInfo('학교 메일로 받은 6자리 코드를 입력해 주세요. 10분 동안 유효합니다.')
       }
@@ -121,8 +120,6 @@ export default function AuthScreen({ config, onLogin }) {
             </div>
             <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
           </form>
-          {/* 시연 계정은 로그인 화면에 늘어놓지 않고 한 줄로 접어 둔다 */}
-          {config?.demo && <Fold title="시연 계정으로 들어가기" className="demo-entry"><DemoAccounts onLogin={() => onLogin(false)} /></Fold>}
         </div>
       </Screen>
     )

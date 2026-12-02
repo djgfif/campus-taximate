@@ -84,7 +84,8 @@ export default function BoardingCodePanel({ party, now, onUpdated, active = true
   const showCode = party.payer && windowOpen && state.code
   const typing = !party.payer && !state.confirmed && windowOpen
   const ended = (state.status === 'EXPIRED' || expired) && !state.confirmed
-  const actionable = canCall || state.canOpen || showCode || typing || state.canStart || ended || (!party.payer && state.confirmed)
+  const confirmedPassenger = !party.payer && state.confirmed
+  const actionable = canCall || state.canOpen || showCode || typing || state.canStart || ended || confirmedPassenger
   // 아직 할 일이 없으면 한 줄로만 알려 준다. 타기 전부터 큰 상자를 띄우지 않는다.
   if (!actionable) return <section ref={panel} className="board-hint" aria-label="탑승 번호 확인">
     <p>택시에 타면 결제자 화면의 탑승 번호로 탑승을 확인해요.</p>
@@ -92,8 +93,8 @@ export default function BoardingCodePanel({ party, now, onUpdated, active = true
   </section>
   return <section ref={panel} className="next-action boarding" aria-label="탑승 번호 확인">
     <div className="boarding-head">
-      <h2>{showCode ? '탑승 번호' : typing ? '탑승 번호를 입력해 주세요' : '택시에 타면 탑승을 확인해 주세요'}</h2>
-      {state.deadlineAt && windowOpen && <span className={urgent ? 'code-timer urgent' : 'code-timer'}>{formatCountdown(leftMs)}</span>}
+      <h2>{showCode ? '탑승 번호' : typing ? '탑승 번호를 입력해 주세요' : confirmedPassenger ? '탑승 확인을 마쳤어요' : '택시에 타면 탑승을 확인해 주세요'}</h2>
+      {state.deadlineAt && windowOpen && !confirmedPassenger && <span className={urgent ? 'code-timer urgent' : 'code-timer'}>{formatCountdown(leftMs)}</span>}
     </div>
     {showCode && <>
       <div className="ticket-box">
@@ -102,8 +103,8 @@ export default function BoardingCodePanel({ party, now, onUpdated, active = true
       </div>
       <p>탑승한 일행에게 이 번호를 보여 주세요.</p>
     </>}
-    {state.deadlineAt && windowOpen && <p className="boarding-deadline">입력 마감 {formatTime(state.deadlineAt)}</p>}
-    {!showCode && !typing && !ended && <p>결제자가 탄 뒤 5분 동안 번호를 입력해요.</p>}
+    {state.deadlineAt && windowOpen && !confirmedPassenger && <p className="boarding-deadline">입력 마감 {formatTime(state.deadlineAt)}</p>}
+    {!showCode && !typing && !ended && !confirmedPassenger && <p>결제자가 탄 뒤 5분 동안 번호를 입력해요.</p>}
     {canCall && <Btn disabled={busy} onClick={() => act(() => api.callParty(party.id))}>택시 불렀어요</Btn>}
     {state.canOpen && <Btn disabled={busy} onClick={() => act(() => api.boarded(party.id))}>택시 탔어요 · 탑승 번호 열기</Btn>}
     {!party.payer && state.confirmed && <p className="ok">탑승 확인 완료</p>}

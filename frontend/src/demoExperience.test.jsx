@@ -94,15 +94,14 @@ describe('발표자 창', () => {
   })
 })
 describe('시연 계정', () => {
-  it('운영 로그인 화면에는 시연 계정을 노출하지 않는다', () => {
+  it('일반 로그인 화면에는 운영과 시연 서버 모두 시연 계정을 노출하지 않는다', () => {
     render(<AuthScreen config={{ demo: false }} onLogin={vi.fn()} />)
     expect(screen.queryByRole('region', { name: '시연 계정 빠른 전환' })).toBeNull()
-  })
-  it('시연 로그인에는 9개 계정을 이름으로 제공하고, 한 줄로 접어 둔다', () => {
+    expect(screen.queryByText('시연 계정으로 들어가기')).toBeNull()
+    cleanup()
     render(<AuthScreen config={{ demo: true }} onLogin={vi.fn()} />)
-    expect(screen.getByText('시연 계정으로 들어가기')).toBeTruthy()
-    expect(screen.queryByText('f1')).toBeNull()
-    expect(within(screen.getByRole('region', { name: '시연 계정 빠른 전환' })).getAllByRole('button')).toHaveLength(9)
+    expect(screen.queryByRole('region', { name: '시연 계정 빠른 전환' })).toBeNull()
+    expect(screen.queryByText('시연 계정으로 들어가기')).toBeNull()
   })
   it('관리자로 전환하면 세션 갱신 콜백을 실행한다', async () => {
     const login = vi.spyOn(api, 'demoLogin').mockResolvedValue()

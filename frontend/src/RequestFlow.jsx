@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useState } from 'react'
+import React, { useEffect, useId, useRef, useState } from 'react'
 import { api } from './api.js'
 import MapPicker, { searchPlaces } from './MapPicker.jsx'
 import MapView from './MapView.jsx'
@@ -49,27 +49,47 @@ export function usePreview(body) {
   return result.key === key ? result : {}
 }
 
-export function PlaceField({ label, value, center, onChange, samples = [], placeholder = '건물이나 정류장 이름' }) {
+export function PlaceField({ label, value, center, onChange, samples = [], placeSearch = true, placeholder = '건물이나 정류장 이름' }) {
   const inputId = useId()
   const [open, setOpen] = useState(false)
   const [results, setResults] = useState([])
+  const samplesRef = useRef(samples)
+  samplesRef.current = samples
   const centerLat = center?.lat
   const centerLon = center?.lon
   // 결과가 없거나 검색을 쓸 수 없을 때 아무 반응 없이 끝나지 않게 이유를 알려 준다.
   const [note, setNote] = useState('')
   useEffect(() => {
-    if (value.point || !value.name.trim()) { setResults([]); setNote(''); return undefined }
+    const query = value.name.trim()
+    if (value.point || !query) { setResults([]); setNote(''); return undefined }
     let closed = false
-    const timer = setTimeout(() => searchPlaces(value.name, centerLat == null || centerLon == null ? null : { lat: centerLat, lon: centerLon })
-      .then((next) => { if (closed) return; setResults(next); setNote(next.length ? '' : '검색 결과가 없어요. 다른 이름으로 찾거나 지도에서 골라 주세요.') })
-      .catch(() => { if (closed) return; setResults([]); setNote('지금은 장소 검색을 쓸 수 없어요. 지도에서 골라 주세요.') }), 300)
+    const timer = setTimeout(() => {
+      const normalized = query.toLowerCase()
+      const fallback = (samplesRef.current || []).filter((p) => p.name.toLowerCase().includes(normalized))
+      if (placeSearch === false && fallback.length > 0) {
+        setResults(fallback)
+        setNote('')
+        return
+      }
+      Promise.resolve(searchPlaces(value.name, centerLat == null || centerLon == null ? null : { lat: centerLat, lon: centerLon }) || [])
+        .then((next) => {
+          if (closed) return
+          const list = Array.isArray(next) ? next : []
+          const combined = list.length ? list : fallback
+          setResults(combined)
+          setNote(combined.length ? '' : '검색 결과가 없어요. 다른 이름으로 찾거나 지도에서 골라 주세요.')
+        })
+        .catch(() => {
+          if (closed) return
+          setResults(fallback)
+          setNote(fallback.length ? '' : '지금은 장소 검색을 쓸 수 없어요. 지도에서 골라 주세요.')
+        })
+    }, 300)
     return () => { closed = true; clearTimeout(timer) }
-  }, [value.name, value.point, centerLat, centerLon])
+  }, [value.name, value.point, centerLat, centerLon, placeSearch])
   const choose = (place) => {
     onChange({ name: place.name, point: { lat: place.lat, lon: place.lon } }); setOpen(false); setResults([]); setNote('')
   }
-  const same = (p) => value.point && p.name === value.name && Math.abs(p.lat - value.point.lat) < 1e-6 && Math.abs(p.lon - value.point.lon) < 1e-6
-  const picked = samples.findIndex(same)
   return <section className="place-field" aria-label={label}>
     <div className="field">
       <label htmlFor={inputId} className="field-label">{label}</label>
@@ -82,16 +102,10 @@ export function PlaceField({ label, value, center, onChange, samples = [], place
         </span>
       </span>
     </div>
-    {results.length > 0 && <ul className="places">{results.map((place) => <li key={place.id}><button type="button" onClick={() => choose(place)}><b>{place.name}</b>{place.address && <small>{place.address}</small>}</button></li>)}</ul>}
+    {results.length > 0 && <ul className="places">{results.map((place) => <li key={place.id || place.name}><button type="button" onClick={() => choose(place)}><b>{place.name}</b>{place.address && <small>{place.address}</small>}</button></li>)}</ul>}
     {note && <p className="note" role="status">{note}</p>}
     <div className="place-actions">
       <Btn className="small line" disabled={!center} onClick={() => setOpen(true)}><MapPin size={16} aria-hidden="true" />지도에서<span className="sr-only"> {label} 고르기</span></Btn>
-      {/* 고른 시연 지점이 선택 칸에도 보이게 지금 값과 같은 지점을 선택 상태로 둔다. 직접 검색하거나 지도에서 고르면 비운다. */}
-      {samples.length > 0 && <label className="field sample"><span className="sr-only">시연 {label}</span><select aria-label={'시연 ' + label}
-        value={picked < 0 ? '' : String(picked)}
-        onChange={(e) => choose(samples[Number(e.target.value)])}>
-        <option value="" disabled>주요 장소</option>{samples.map((p, i) => <option key={p.id || p.name} value={i}>{p.name}</option>)}
-      </select></label>}
     </div>
     {open && <MapPicker center={center} value={value.point} title={label + ' 고르기'} onPick={choose} onClose={() => setOpen(false)} />}
   </section>
@@ -270,8 +284,8 @@ export function RequestForm({ initial, config, now, run, onClose, schoolDestinat
       <section className="form-step" aria-labelledby="step-where">
         <h2 id="step-where" className="sr-only">어디서 어디로</h2>
         <div className="route-box">
-          <PlaceField label="출발지" placeholder="출발지 검색" value={origin} center={center} onChange={changeOrigin} samples={config?.demo ? (schoolDestination && hubs.length > 1 ? hubs.filter((h) => h.name !== school?.gateName) : hubs) : []} />
-          <PlaceField label="도착지" placeholder="도착지 검색" value={destination} center={origin.point || center} onChange={setDestination} samples={config?.demo && !schoolDestination ? config.sampleDropoffs || [] : []} />
+          <PlaceField label="출발지" placeholder="출발지 검색" value={origin} center={center} onChange={changeOrigin} placeSearch={config?.placeSearch} samples={config?.demo ? (schoolDestination && hubs.length > 1 ? hubs.filter((h) => h.name !== school?.gateName) : hubs) : []} />
+          <PlaceField label="도착지" placeholder="도착지 검색" value={destination} center={origin.point || center} onChange={setDestination} placeSearch={config?.placeSearch} samples={config?.demo && !schoolDestination ? config.sampleDropoffs || [] : []} />
         </div>
         {!wide && origin.point && <div className="mini-map">
           <MapView points={tripPoints} edge={28} fallback={<SketchMap points={tripPoints} lines={tripLine} label="출발지와 도착지 약도" />} />

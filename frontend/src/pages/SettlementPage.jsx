@@ -44,17 +44,20 @@ export default function SettlementPage({ party, myId, now, config, onUpdated, on
     <Screen>
       <div className="trip-page">
         <header className="trip-header">
-          <button type="button" className="trip-back" onClick={onHome}>
-            <ChevronLeft size={18} aria-hidden="true" />
-            <span>내 일행</span>
-          </button>
+          <div className="trip-header-bar">
+            <button type="button" className="trip-back" onClick={onHome}>
+              <ChevronLeft size={16} aria-hidden="true" />
+              <span>내 일행</span>
+            </button>
+          </div>
           <div className="trip-header-main">
-            <div className="trip-header-top">
+            <p className="trip-header-meta">
               <span className="trip-role-pill">{roleTag(party)}</span>
+              <span>·</span>
               <span className="trip-status-pill">{vm?.statusLabel || partyLabel(party.status)}</span>
-            </div>
+            </p>
             <h1 className="trip-title">
-              {partyLabel(party.status)} · {formatTime(party.departureAt)} {meetPlace(party)}
+              {formatTime(party.departureAt)} · {meetPlace(party)}
             </h1>
           </div>
           <PartyStepper party={party} />
@@ -62,13 +65,13 @@ export default function SettlementPage({ party, myId, now, config, onUpdated, on
 
         <div className="trip-grid">
           <div className="trip-main">
-            <section className="home-card" aria-label="정산 내역">
+            <section className="surface-box surface-pad" aria-label="정산 내역">
               <h2 className="section-title">정산 요약</h2>
               <FinancialDetails party={party} hideCollection />
             </section>
 
             {settlement && (
-              <section className="home-card" aria-label="영수증 및 경로">
+              <section className="surface-box surface-pad" aria-label="영수증 및 경로">
                 <ReceiptPaper party={party} />
                 {onDetail && (
                   <div className="trip-tool-row">
@@ -81,13 +84,11 @@ export default function SettlementPage({ party, myId, now, config, onUpdated, on
               </section>
             )}
 
-            <section className="home-card" aria-label="동승 칭찬">
-              <PraiseSection partyId={party.id} now={now} />
-            </section>
+            <PraiseSection partyId={party.id} now={now} className="surface-box surface-pad" />
           </div>
 
           <aside className="trip-aside">
-            <section className="home-card trip-action-card" aria-label="정산 확인 및 조치">
+            <section className="surface-box surface-pad trip-action-card" aria-label="정산 확인 및 조치">
               <h2 className="block-title">정산 진행</h2>
 
               <SettlementNotices party={party} now={now} />
@@ -115,14 +116,16 @@ export default function SettlementPage({ party, myId, now, config, onUpdated, on
                 </Say>
               )}
 
-              <div className="trip-tool-row">
-                {canObject && <Btn className="line" onClick={() => setAsking(true)}>요금 이의</Btn>}
-                {settlement?.canCorrect && onCorrect && <Btn className="line" onClick={onCorrect}>금액 고치기</Btn>}
-              </div>
+              {(canObject || (settlement?.canCorrect && onCorrect)) && (
+                <div className="trip-tool-row">
+                  {canObject && <Btn className="line" onClick={() => setAsking(true)}>요금 이의</Btn>}
+                  {settlement?.canCorrect && onCorrect && <Btn className="line" onClick={onCorrect}>금액 고치기</Btn>}
+                </div>
+              )}
             </section>
 
-            <section className="home-card trip-msg-card" aria-label="일행 메시지">
-              <div className="home-card-head">
+            <section className="surface-box surface-pad trip-msg-card" aria-label="일행 메시지">
+              <div className="home-section-head">
                 <h2 className="block-title">일행 메시지</h2>
                 {party.unreadChat > 0 && (
                   <span className="unread-badge" aria-label={`안 읽은 메시지 ${party.unreadChat}개`}>

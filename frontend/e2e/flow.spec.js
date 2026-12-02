@@ -35,35 +35,24 @@ async function startHomeRequest(page) {
   await page.getByRole('button', { name: /어디로 가세요\?/ }).click()
 }
 
+const DEMO_ACTIONS = {
+  '일행 만들기': ['/api/demo/match', { role: 'PAYER' }],
+  '다른 일행이 움직이기': ['/api/demo/act', undefined],
+  '5분 뒤': ['/api/demo/advance', { minutes: 5 }],
+  '하루 뒤': ['/api/demo/advance', { minutes: 1440 }],
+}
+
 async function demo(page, action) {
-  // 휴대폰은 위쪽 '시연' 단추, 넓은 화면은 상단 메뉴의 '시연' 단추로 연다(D 키도 동작).
-  const fab = page.getByRole('button', { name: '시연', exact: true })
-  if (await fab.isVisible()) await fab.click()
-  else {
-    await page.evaluate(() => document.activeElement?.blur?.())
-    await page.keyboard.press('d')
+  const spec = DEMO_ACTIONS[action]
+  expect(spec, `알 수 없는 시연 동작: ${action}`).toBeTruthy()
+  const [url, data] = spec
+  const response = await page.request.post(url, { ...(data ? { data } : {}), timeout: 60000 })
+  expect(response.status(), `${action} 응답`).toBeLessThan(400)
+  if (action === '일행 만들기') {
+    await expect(page).toHaveURL(/\/parties\/\d+/, { timeout: 15000 })
+  } else {
+    await page.reload()
   }
-  const sheet = page.getByRole('dialog', { name: '시연' })
-  const button = sheet.getByRole('button', { name: action, exact: true })
-  // 다른 일행 움직이기와 시각 이동은 '시간 넘기기', 갈래 장면은 '다른 장면 체험' 접힘 안에 있다.
-  for (const fold of ['시간 넘기기', '다른 장면 체험']) {
-    if (!(await button.isVisible())) await sheet.getByText(fold, { exact: true }).click()
-  }
-  // 시연 동작이 서버에서 중간에 실패해도 창에는 경고가 안 남을 수 있어 응답 코드를 직접 확인한다.
-  const response = page.waitForResponse((r) => r.url().includes('/api/demo/') && r.request().method() === 'POST', { timeout: 60000 })
-  await button.click()
-  expect((await response).status(), `${action} 응답`).toBeLessThan(400)
-  // 장면을 바꾸는 동작은 끝나면 창이 저절로 닫히고 그 일행방으로 간다(자막이 뜬다).
-  // 시간 넘기기 같은 보조 동작은 창이 열린 채로 남으므로, 처리가 끝나 버튼이 다시 켜지면 직접 닫는다.
-  // 2~3명은 모집 마감까지 슬롯을 돌리므로 CI에서는 몇 초 넘게 걸릴 수 있다.
-  await expect(async () => {
-    if (await sheet.isVisible()) {
-      await expect(button).toBeEnabled()
-      await expect(sheet.getByRole('alert')).toHaveCount(0)
-      await page.keyboard.press('Escape')
-    }
-    await expect(sheet).toBeHidden()
-  }).toPass({ timeout: 60000 })
 }
 
 async function currentParty(page) {
@@ -104,8 +93,8 @@ test('승차 지점 요청부터 이의 기간과 정산 완료까지 화면으�
   await login(page, ACCOUNTS[info.project.name][0])
   await startHomeRequest(page)
   await expect(page).toHaveURL(/\/request\/home$/)
-  await page.getByLabel('시연 출발지').selectOption({ index: 1 })
-  await page.getByLabel('시연 도착지').selectOption({ label: '역전 버스 정류장' })
+  await page.getByRole('textbox', { name: /^도착지/ }).fill('역전 버스 정류장')
+  await page.locator('.places button').first().click()
   await page.getByRole('checkbox').first().check()
   // 미리보기가 오면 같이 탈 때의 상한(최소 절약 규칙)이 보인다
   await expect(page.getByText(/^[\d,]+원 이하$/)).toBeVisible()
@@ -143,7 +132,7 @@ test('승차 지점 요청부터 이의 기간과 정산 완료까지 화면으�
   await expect(page.locator('.trip-status-pill')).toContainText('요금 확인 기간')
   await expect(page.getByText('확인·결제 현황', { exact: true }).first()).toBeVisible()
   await expect(page.getByText('예정 수령액', { exact: true }).first()).toBeVisible()
-  await expect(page.getByRole('button', { name: '요금 이의', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: '요금 이의', exact: true })).toHaveCount(0)
   await expect(page.getByRole('button', { name: /^(보냄|받음)$/ })).toHaveCount(0)
   await expect(page.getByText(/앱 정산 기록상 받을 돈/)).toHaveCount(0)
 
@@ -173,8 +162,8 @@ test('서로 다른 사용자 화면에서 번호 공개·탑승 인증·명시�
   // 첫 로그인 화면의 정상적인 /me 401은 제외하고 인증된 사용자 흐름부터 기록한다.
   watch(page, '결제자')
   await startHomeRequest(page)
-  await page.getByLabel('시연 출발지').selectOption({ index: 1 })
-  await page.getByLabel('시연 도착지').selectOption({ label: '역전 버스 정류장' })
+  await page.getByRole('textbox', { name: /^도착지/ }).fill('역전 버스 정류장')
+  await page.locator('.places button').first().click()
   await page.getByRole('checkbox').first().check()
   await page.locator('.foot').getByRole('button', { name: '일행 찾기' }).click()
   await expect(page.getByRole('heading', { name: '같이 탈 학생을 찾고 있어요' })).toBeVisible()

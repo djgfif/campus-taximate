@@ -255,23 +255,32 @@ function HistoryDetail({ item, showHeader = true, onBoardingCases, onOpenParty, 
 
         {settlement && (
           <>
-            {settlement.shares?.length > 0 && (
-              <div className="history-subsection">
-                <h4>각자 분담금</h4>
-                <div className="history-shares-list">
-                  {settlement.shares.map((s) => {
-                    const isMe = s.memberId === ownId
-                    const name = isMe ? '나' : party.members?.find((m) => m.memberId === s.memberId)?.nickname || '일행'
-                    return (
-                      <div key={s.memberId} className={isMe ? 'history-share-row me' : 'history-share-row'}>
-                        <span>{name}{s.payer ? ' (결제자)' : ''}</span>
-                        <span>{won(s.amount)}</span>
+            {settlement.shares?.length > 0 && (() => {
+              const sharesSum = settlement.shares.reduce((sum, s) => sum + (s.amount || 0), 0)
+              return (
+                <div className="history-subsection">
+                  <h4>각자 분담금</h4>
+                  <div className="history-shares-list">
+                    {settlement.shares.map((s) => {
+                      const isMe = s.memberId === ownId
+                      const name = isMe ? '나' : party.members?.find((m) => m.memberId === s.memberId)?.nickname || '일행'
+                      return (
+                        <div key={s.memberId} className={isMe ? 'history-share-row me' : 'history-share-row'}>
+                          <span>{name}{s.payer ? ' (결제자)' : ''}</span>
+                          <span>{won(s.amount)}</span>
+                        </div>
+                      )
+                    })}
+                    {partyPaid != null && sharesSum < partyPaid && (
+                      <div className="history-share-row">
+                        <span>노쇼 회원 별도 청구</span>
+                        <span>{won(partyPaid - sharesSum)}</span>
                       </div>
-                    )
-                  })}
+                    )}
+                  </div>
                 </div>
-              </div>
-            )}
+              )
+            })()}
 
             {collection && (
               <div className="history-subsection">
@@ -326,7 +335,7 @@ function HistoryDetail({ item, showHeader = true, onBoardingCases, onOpenParty, 
                 <h4>{order.purpose === 'ADDITIONAL' ? '분담금 결제 기록' : '선결제 기록'}</h4>
                 <PaymentRecord order={order} />
                 {order.refundHeld && <p className="note">{order.holdReason || '환불 보류 중'}</p>}
-                {order.simulated && <p className="note">시연용 모의 결제 기록이에요. 실제 돈은 나가지 않아요.</p>}
+                {order.simulated && <p className="note">테스트 결제 기록이에요. 실제 금액은 청구되지 않아요.</p>}
               </section>
             ))}
           </>
@@ -427,6 +436,9 @@ export default function History({ onHome, admin = false, onBoardingCases, onOpen
               <div className="history-summary-main">
                 <span className="history-summary-label">같이 타서 아낀 돈</span>
                 <strong className="history-summary-value">{won(saved)}</strong>
+                {saved === 0 && ongoingItems.length > 0 && (
+                  <small className="history-summary-hint">진행 중인 정산이 확정되면 합산돼요</small>
+                )}
               </div>
               <div className="history-summary-meta">
                 {ongoingItems.length > 0 && <span className="warn">진행 중 {ongoingItems.length}건 · </span>}

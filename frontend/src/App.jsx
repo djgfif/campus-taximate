@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { api } from './api.js'
 import AuthScreen from './AuthScreen.jsx'
@@ -20,7 +20,6 @@ import { PayerInput } from './SettleScreens.jsx'
 import PaymentResult from './PaymentScreens.jsx'
 import { AdminScreen, BoardingCasesScreen } from './ReviewScreens.jsx'
 
-const DemoBar = lazy(() => import('./DemoBar.jsx'))
 const DemoPresenter = lazy(() => import('./DemoBar.jsx').then((m) => ({ default: m.DemoPresenter })))
 import { isPaymentParty } from './format.js'
 import { NoShow, Unmatched, Waiting } from './RequestStatus.jsx'
@@ -64,7 +63,6 @@ export default function App() {
   const [down, setDown] = useState(false)
   const [offline, setOffline] = useState(false)
   const [menu, setMenu] = useState(false)
-  const [demoOpen, setDemoOpen] = useState(false)
   const [leaving, setLeaving] = useState(false)
   const [editingProfile, setEditingProfile] = useState(false)
   // 내 정보의 "같이 타서 덜 낸 돈". 내 정보 화면·메뉴를 열 때만 읽고, 닫거나 다른 탭으로 갈 때는 불필요하게 다시 부르지 않는다.
@@ -106,7 +104,6 @@ export default function App() {
   const signOut = useCallback(async (request) => {
     session.current += 1
     setMenu(false)
-    setDemoOpen(false)
     try {
       await request()
     } catch {
@@ -256,11 +253,10 @@ export default function App() {
         <Item title="탑승 확인" detail="탑승 기록이 잘못됐다면 이의를 낼 수 있어요" onClick={() => { close(); setTab('boarding-cases') }} />
         {pushSupported() && <Item title={pushOn ? '알림 끄기' : '알림 받기'} detail="앱을 닫아도 확정과 승차 안내를 받아요" onClick={togglePush} />}
       </div>
-      {(me.admin || config?.demo) && <>
+      {me.admin && <>
         <p className="me-section-title">운영</p>
         <div className="list">
-          {me.admin && <Item title="관리자" detail="노쇼와 요금 검토, 신고와 제한, 승차 지점 관리" onClick={() => { close(); setTab('admin') }} />}
-          {config?.demo && <Item title="시연 콘솔" detail="시연 계정 전환과 시나리오를 별도 콘솔에서 제어해요" onClick={() => { close(); navigate('/demo') }} />}
+          <Item title="관리자" detail="노쇼와 요금 검토, 신고와 제한, 승차 지점 관리" onClick={() => { close(); setTab('admin') }} />
         </div>
       </>}
     </div>
@@ -269,9 +265,8 @@ export default function App() {
       {!isSheet && <button type="button" className="me-out-secondary" onClick={() => setLeaving(true)}>모든 기기에서 로그아웃</button>}
     </div>
   </>
-  const demoAccounts = config?.demo ? <DemoAccounts onLogin={async () => { session.current += 1; setState(null); setResetting(false); setMenu(false); setDemoOpen(false); navigate('/'); setMe(await api.me()) }} /> : null
-  const demo = config?.demo && me ? <Suspense fallback={null}><DemoBar config={config} now={state?.now} run={run} refresh={refresh} parties={state?.parties || []} accounts={demoAccounts} wide open={demoOpen} onOpenChange={setDemoOpen} /></Suspense> : null
-  const presenter = config?.demo && (location.pathname === '/presenter' || location.pathname === '/demo')
+  const demoAccounts = config?.demo ? <DemoAccounts onLogin={async () => { session.current += 1; setState(null); setResetting(false); setMenu(false); if (!['/demo', '/presenter'].includes(location.pathname)) navigate('/'); setMe(await api.me()) }} /> : null
+  const presenter = Boolean(config?.demo && (location.pathname === '/presenter' || location.pathname === '/demo'))
   const goHome = useCallback(() => navigate('/'), [navigate])
   
   return (
@@ -287,7 +282,16 @@ export default function App() {
           <Btn onClick={loadBoot}>다시 시도</Btn>
         </div>
       )}
-      {me === null && <PublicLayout><AuthScreen config={config} onLogin={(verified) => { setResetting(verified); return api.me().then(setMe) }} /></PublicLayout>}
+      {me === null && !presenter && <PublicLayout><AuthScreen config={config} onLogin={(verified) => { setResetting(verified); return api.me().then(setMe) }} /></PublicLayout>}
+      {me === null && presenter && (
+        <DemoLayout onBack={() => navigate('/')}>
+          <div className="presenter">
+            <h1>시연 콘솔</h1>
+            <p className="note">시연할 계정을 선택해 주세요.</p>
+            {demoAccounts}
+          </div>
+        </DemoLayout>
+      )}
       {me && (me.needsPassword || resetting) && <PublicLayout><PasswordScreen onDone={() => { setResetting(false); return api.me().then(setMe) }} /></PublicLayout>}
       {me && !me.needsPassword && !resetting && me.needsProfile && <PublicLayout><ProfileScreen onDone={() => api.me().then(setMe)} /></PublicLayout>}
       {me && !me.needsPassword && !resetting && !me.needsProfile && presenter && (
@@ -303,7 +307,7 @@ export default function App() {
       {me && !me.needsPassword && !resetting && !me.needsProfile && !presenter && (paymentReturn || tab !== 'admin') && (
         <StudentLayout tab={navTab} onTab={setTab} onMenu={openMenu} name={me.nickname} unread={unread} admin={Boolean(me.admin)}>
           {offline && <Say tone="stop-tone">연결이 끊겼습니다. 다시 연결하는 중입니다.</Say>}
-          {config?.simulatedRoute && <p className="demo-strip" role="note">시연 모드: 금액과 시간은 예시예요</p>}
+          {config?.simulatedRoute && <p className="demo-strip" role="note">예상 경로 기준 금액과 시간이에요</p>}
           {paymentReturn && <PaymentResult key={me.id + location.search} search={location.search} myId={me.id} onUpdated={refresh}
             onReturn={(id) => navigate(id ? `/parties/${id}` : '/', { replace: true })} />}
           {!paymentReturn && tab === 'history' && <History admin={me.admin} tabBar={tabBar} onHome={() => setTab('home')} onBoardingCases={() => setTab('boarding-cases')} onOpenParty={(id) => navigate('/parties/' + id)} onOpenMessages={(id) => navigate('/app/messages/' + id)} />}
@@ -340,7 +344,6 @@ export default function App() {
           {!paymentReturn && tab === 'home' && state && (
             <Flow state={state} config={config} school={school} myId={me.id} run={run} refresh={refresh} onMenu={openMenu} onPush={togglePush} pushOn={pushOn} onHistory={() => setTab('history')} onFind={() => setTab('find')} tabBar={tabBar} />
           )}
-          {demo}
           {menu && (
             <Sheet title={me.nickname} className="pop menu" onClose={() => setMenu(false)}>
               {meMenu(() => setMenu(false), true)}
@@ -367,9 +370,29 @@ function Flow({ state, config, school, myId, run, refresh, onMenu, onHistory, on
   const [seenRequest, setSeenRequest] = useState(null)
   const [correctingId, setCorrectingId] = useState(null)
   const [loaded, setLoaded] = useState({})
+  const waitingReqId = useRef(null)
   const detailId = Number(location.pathname.match(/^\/(?:parties|app\/trips)\/(\d+)$/)?.[1]) || null
-  const parties = state.parties || []
+  const parties = useMemo(() => state.parties || [], [state.parties])
   const available = parties.find((p) => p.id === detailId) || (state.settledParty?.id === detailId ? state.settledParty : null)
+  const latest = state.latestRequest || null
+  useEffect(() => {
+    if (latest?.id && ['WAITING', 'JOINING'].includes(latest.status)) {
+      waitingReqId.current = latest.id
+      return
+    }
+    const waitedId = waitingReqId.current
+    if (!waitedId) return
+    const matched = parties.find((p) => p.myRequestId === waitedId) || (latest?.id === waitedId && latest.status === 'MATCHED' ? parties[0] : null)
+    if (matched) {
+      waitingReqId.current = null
+      if (!detailId) {
+        toast('일행이 확정됐어요')
+        navigate('/parties/' + matched.id, { replace: true })
+      }
+    } else if (latest && latest.id === waitedId && !['WAITING', 'JOINING', 'MATCHED'].includes(latest.status)) {
+      waitingReqId.current = null
+    }
+  }, [latest, parties, detailId, navigate])
   useEffect(() => {
     if (!detailId || available) return undefined
     let closed = false
@@ -382,7 +405,6 @@ function Flow({ state, config, school, myId, run, refresh, onMenu, onHistory, on
   const requestPath = location.pathname.match(/^\/request\/(school|home)$/)?.[1]
   const startRequest = (next) => navigate(next.direction === 'TO_SCHOOL' ? '/request/school' : '/request/home', { state: { initial: next.initial } })
   const home = () => navigate('/')
-  const latest = state.latestRequest || null
   if (detailId && !party) return loaded.id === detailId && loaded.error
     ? <div className="pad"><Say tone="stop-tone">{loaded.error}</Say><Btn onClick={() => navigate('/')}>홈으로</Btn></div> : <LoadingScreen />
   if (party) {

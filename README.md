@@ -50,7 +50,7 @@ Docker만 있으면 됩니다. Java·Node·MySQL을 따로 설치하지 않습�
 docker compose up --build
 ```
 
-화면 빌드 → 서버 jar → 실행 이미지를 만들고, MySQL 8.4와 서버를 `demo,mysql` 프로필로 함께 띄웁니다. `http://localhost:8080`에서 `demo-f1@daejin.ac.kr`, 비밀번호 `demo1234`로 로그인합니다. 새 계정은 학교 메일 코드로 가입을 인증한 뒤 비밀번호를 정하며, 시연 계정은 코드가 자동으로 들어갑니다. 요청을 만든 뒤 상단의 시연 메뉴에서 일행 만들기를 누르면 일행이 정해집니다. 끌 때는 `docker compose down`입니다.
+화면 빌드 → 서버 jar → 실행 이미지를 만들고, MySQL 8.4와 서버를 `demo,mysql` 프로필로 함께 띄웁니다. `http://localhost:8080`에서 `demo-f1@daejin.ac.kr`, 비밀번호 `demo1234`로 로그인합니다. 새 계정은 학교 메일 코드로 가입을 인증한 뒤 비밀번호를 정하며, 시연 환경에서는 인증 코드가 자동으로 입력됩니다. 발표자 콘솔이나 시연 계정 빠른 전환이 필요하면 `http://localhost:8080/demo`로 직접 들어가 일행 만들기 등 시나리오를 제어할 수 있습니다. 끌 때는 `docker compose down`입니다.
 
 Flyway가 DB 구조를 만들고, 시연은 시계를 앞으로 돌리므로 켤 때마다 DB를 비우고 시작합니다. 비우는 것은 시연 모드이면서 DB 주소가 이 컴퓨터이거나 `app.demo.reset-database=true`로 시연 전용 DB라고 명시했을 때뿐이며, 시연 DB는 운영 DB와 다른 저장소(`taximate-demo-mysql`)를 씁니다. 시연 MySQL은 이 컴퓨터의 3307 포트로도 열립니다(사용자·비밀번호 `taximate`).
 

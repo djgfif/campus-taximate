@@ -50,24 +50,27 @@ export function DriverView({ party, onClose }) {
     }
   }
   return (
-    <div ref={box} tabIndex={-1} className="driver" role="dialog" aria-modal="true" aria-label="기사님께 보여 줄 화면">
-      <header>
-        <b>{toSchool ? '이 순서로 태워 주세요' : '이 순서로 내려 주세요'}</b>
-        <button type="button" className="icon-btn" aria-label="닫기" onClick={onClose}><X size={28} /></button>
-      </header>
-      <ol>
-        {pickups.map((m, i) => (
-          <li key={m.requestId}><span>{i + 1}</span><b>{m.pointName}</b></li>
-        ))}
-        {toSchool && <li className="end"><span>학</span><b>{party.anchorName}</b><small>모두 내림</small></li>}
-      </ol>
-      <div className="driver-call">
-        <small>호출 목적지로 먼저 넣을 곳</small>
-        <b>{callTo}</b>
-        <Btn className="small line" onClick={copy}><Copy size={16} aria-hidden="true" />복사</Btn>
+    <>
+      <div className="driver-scrim" onClick={onClose} aria-hidden="true" />
+      <div ref={box} tabIndex={-1} className="driver" role="dialog" aria-modal="true" aria-label="기사님께 보여 줄 화면">
+        <header>
+          <b>{toSchool ? '이 순서로 태워 주세요' : '이 순서로 내려 주세요'}</b>
+          <button type="button" className="icon-btn" aria-label="닫기" onClick={onClose}><X size={28} /></button>
+        </header>
+        <ol>
+          {pickups.map((m, i) => (
+            <li key={m.requestId}><span>{i + 1}</span><b>{m.pointName}</b></li>
+          ))}
+          {toSchool && <li className="end"><span>학</span><b>{party.anchorName}</b><small>모두 내림</small></li>}
+        </ol>
+        <div className="driver-call">
+          <small>호출 목적지로 먼저 넣을 곳</small>
+          <b>{callTo}</b>
+          <Btn className="small line" onClick={copy}><Copy size={16} aria-hidden="true" />복사</Btn>
+        </div>
+        <Btn onClick={onClose}>확인했어요 · 탑승 화면으로</Btn>
       </div>
-      <Btn onClick={onClose}>확인했어요 · 탑승 화면으로</Btn>
-    </div>
+    </>
   )
 }
 

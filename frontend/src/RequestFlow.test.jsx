@@ -13,6 +13,7 @@ const props = { now: '2026-11-11T00:00:00Z', config: { demo: true, sampleDropoff
 
 beforeEach(() => {
   window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} })
+  searchPlaces.mockResolvedValue([])
   vi.spyOn(api, 'hubs').mockResolvedValue(hubs)
   vi.spyOn(api, 'school').mockResolvedValue({ name: '학교', lat: 37.8, lon: 127.1 })
   vi.spyOn(api, 'nearbyPoints').mockResolvedValue(nearby)
@@ -23,12 +24,15 @@ beforeEach(() => {
 })
 afterEach(() => { cleanup(); vi.restoreAllMocks() })
 async function chooseOrigin() {
-  fireEvent.change(await screen.findByLabelText('시연 출발지'), { target: { value: '0' } })
+  const input = await screen.findByRole('textbox', { name: /^출발지/ })
+  fireEvent.change(input, { target: { value: '정문' } })
+  fireEvent.click(await screen.findByRole('button', { name: '정문' }))
 }
 /** 가장 가까운 지점은 미리 골라져 있다. 이미 골라진 상자는 다시 누르지 않는다. */
 const check = (box) => { if (!box.checked) fireEvent.click(box) }
 async function chooseDestination() {
-  fireEvent.change(screen.getByLabelText('시연 도착지'), { target: { value: '0' } })
+  fireEvent.change(screen.getByRole('textbox', { name: /^도착지/ }), { target: { value: '역전' } })
+  fireEvent.click(await screen.findByRole('button', { name: '역전' }))
 }
 
 describe('장소 입력', () => {
@@ -62,12 +66,12 @@ describe('새 탑승 요청', () => {
     expect(api.createRequest).not.toHaveBeenCalled()
   })
 
-  it('고른 시연 지점이 선택 칸에도 남고, 직접 고치면 비워진다', async () => {
+  it('장소를 선택하면 확인 표시가 뜨고, 다시 입력하면 선택이 해제된다', async () => {
     render(<RequestForm {...props} />)
     await chooseOrigin(); await chooseDestination()
-    expect(screen.getByLabelText('시연 도착지').value).toBe('0')
+    expect(screen.getAllByLabelText('위치 선택됨')).toHaveLength(2)
     fireEvent.change(screen.getByRole('textbox', { name: /^도착지/ }), { target: { value: '다른 곳' } })
-    expect(screen.getByLabelText('시연 도착지').value).toBe('')
+    expect(screen.getAllByLabelText('위치 선택됨')).toHaveLength(1)
   })
 
   it('요청 전에 같이 탈 때의 상한(최소 절약 규칙)을 보여 준다', async () => {
