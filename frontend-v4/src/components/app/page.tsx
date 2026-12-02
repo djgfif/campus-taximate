@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils'
 export function PageHeader({ title, back, actions }: { title: string; back?: string | true; actions?: ReactNode }) {
   const navigate = useNavigate()
   return (
-    <header className="sticky top-0 z-(--z-sticky) flex h-14 items-center gap-1 bg-background/95 px-2 backdrop-blur lg:static lg:h-auto lg:px-0 lg:pt-8 lg:pb-4">
+    <header className="sticky top-0 z-(--z-sticky) flex h-14 items-center gap-1 bg-background/95 px-2 backdrop-blur lg:static lg:mx-auto lg:h-auto lg:w-full lg:max-w-2xl lg:px-0 lg:pt-8 lg:pb-4">
       {back && (
         <Button variant="ghost" size="icon" aria-label="뒤로" onClick={() => (back === true ? navigate(-1) : navigate(back))}>
           <ChevronLeft className="size-6" />

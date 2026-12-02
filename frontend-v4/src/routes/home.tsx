@@ -11,6 +11,9 @@ import { timeOf } from '@/lib/format'
 import { useAppState, useBoard, useMe } from '@/lib/query'
 import { useWide } from '@/lib/use-media'
 
+/** 서버의 seats는 남은 자리 수다. 정원 = 탄 사람 + 남은 자리 */
+const capacity = (card: BoardCard) => (card.riders ?? 0) + (card.seats ?? 0)
+
 type Way = 'home' | 'school'
 const DIRECTION: Record<Way, Direction> = { home: 'FROM_HUB', school: 'TO_SCHOOL' }
 
@@ -106,7 +109,7 @@ function BoardDetail({ cards }: { cards: BoardCard[] }) {
         <dl className="grid grid-cols-2 gap-4">
           <div>
             <dt className="text-xs text-muted-foreground">모인 인원</dt>
-            <dd className="num mt-1 text-xl font-bold">{card.riders}<span className="text-base text-muted-foreground">/{card.seats}명</span></dd>
+            <dd className="num mt-1 text-xl font-bold">{card.riders}<span className="text-base text-muted-foreground">/{capacity(card)}명</span></dd>
           </div>
           <div>
             <dt className="flex items-center gap-1 text-xs text-muted-foreground">
@@ -131,7 +134,7 @@ function BoardRow({ card }: { card: BoardCard }) {
           <span className="flex items-center gap-1 truncate text-sm font-semibold"><MapPin className="size-3.5 text-primary" aria-hidden />{card.meetingPoint ?? card.anchorName}</span>
           <span className="block truncate text-xs text-muted-foreground">{card.anchorName}{card.instant ? ' · 바로 출발' : ''}</span>
         </span>
-        <span className="num shrink-0 rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-accent-foreground">{card.riders}/{card.seats}명</span>
+        <span className="num shrink-0 rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-accent-foreground">{card.seats}자리 남음</span>
       </button>
     </li>
   )

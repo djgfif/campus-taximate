@@ -42,7 +42,7 @@ function TripList({ parties, highlight }: { parties: Party[]; highlight?: boolea
           <Link to={`/trips/${p.id}`} className="flex items-center gap-3 py-4">
             <span className="min-w-0 flex-1">
               <span className="block text-xs text-muted-foreground">{dateOf(p.departureAt)} <span className="num">{timeOf(p.departureAt)}</span></span>
-              <span className="block truncate text-base font-semibold">{p.anchorName} → {p.members?.find((m) => m.memberId === p.payerId)?.pointName ?? '하차 지점'}</span>
+              <span className="block truncate text-base font-semibold">{p.anchorName} → {p.members?.find((m) => m.requestId === p.myRequestId)?.pointName ?? '하차 지점'}</span>
               <span className={cn('mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-medium', highlight ? 'bg-accent text-accent-foreground' : 'bg-muted text-muted-foreground')}>
                 {statusLabel(p.status)}
               </span>
