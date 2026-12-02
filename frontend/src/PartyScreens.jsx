@@ -47,7 +47,7 @@ export function PartyDetail({ party, myId, now, onBack }) {
       {mine && !wide && <RouteComparison party={party} mine={mine} />}
       <div className="block">
         {toSchool && <p className="note">승차 시각 3분 뒤까지 도착 표시가 없으면 그 사람을 빼고 갑니다. {postpaid ? '예상 분담금' : '확정 분담금'}은 남은 일행으로 다시 계산하고, 혼자 남으면 일행이 취소됩니다.</p>}
-        <p className="note">{postpaid ? '하차 뒤 실제 요금을 구간 비율로 나눠, 각자 금액을 확인하고 등록한 카드로 결제해요.'
+        <p className="note">{postpaid ? '하차 뒤 실제 요금을 혼자 요금 비율로 나눠, 각자 금액을 확인하고 등록한 카드로 결제해요.'
           : isPaymentParty(party) ? '각자 낼 돈은 확정 분담금 그대로예요. 실제 요금과의 차이는 정산 적립금이 맡아요.' : '실제 요금은 결제 후 같은 비율로 나눕니다. ' + REAL_NAME}</p>
         {new Date(now) >= new Date(party.departureAt) && <MemberActions partyId={party.id} />}
       </div>
@@ -84,7 +84,7 @@ export function PartyFareRows({ party }) {
     // 후불 정산 v3: 확정 분담금 없이 예상 금액만 보여 주고, 최종 금액은 하차 뒤 실제 요금으로 정한다.
     return <>
       <Rows items={[['내 예상 분담금', won(party.myShare), 'big']]} />
-      <p className="note">하차 뒤 실제 요금을 구간 비율로 나눠 최종 금액이 정해져요.</p>
+      <p className="note">하차 뒤 실제 요금을 혼자 요금 비율로 나눠 최종 금액이 정해져요.</p>
     </>
   }
   const increase = party.myConfirmedShare!=null ? party.myShare - party.myConfirmedShare : 0
@@ -345,7 +345,7 @@ function PaymentParty({ party, now, myId, config, run, onUpdated, onHome, onDeta
           {postpaid ? <ul>
             <li>{free ? '무료 취소 마감 전 취소하면 낼 돈이 없어요.' : '무료 취소 마감이 지나 취소하면 남은 일행의 늘어난 금액을 보전 분담금으로 내요.'}</li>
             <li>누가 오지 않으면 일행·본인 소명을 보고 24시간 뒤 판정해요. 노쇼로 확정되면 남은 일행의 늘어난 금액을 그 사람이 보전하고, 판단할 수 없으면 노쇼로 보지 않아요.</li>
-            <li>하차 뒤 결제자가 실제 요금과 영수증을 올리면, 실제 요금을 구간 비율로 나눠 각자 분담금이 정해져요.</li>
+            <li>하차 뒤 결제자가 실제 요금과 영수증을 올리면, 실제 요금을 혼자 요금 비율로 나눠 각자 분담금이 정해져요.</li>
             <li>동승자는 6시간 안에 금액을 확인하고 결제하거나 이의를 낼 수 있어요. 이의가 없으면 자동으로 확정돼요.</li>
             <li>택시는 결제자가 카카오T로 직접 불러요. 앱은 부른 사실만 기록해요.</li>
             <li>운행 시작 표시가 없으면 탔는지 물어보고, 탄 사람만 분담금을 내요.</li>

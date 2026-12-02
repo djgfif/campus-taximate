@@ -77,8 +77,8 @@ describe('새 탑승 요청', () => {
   it('요청 전에 같이 탈 때의 상한(최소 절약 규칙)을 보여 준다', async () => {
     render(<RequestForm {...props} />)
     await chooseOrigin(); await chooseDestination()
-    // 16,800원 × 0.9 = 15,120원 → 반올림 여유를 두고 100원 단위로 올림
-    expect(await screen.findByText('15,200원 이하')).toBeTruthy()
+    // 16,800원 × 0.9 = 15,120원
+    expect(await screen.findByText('15,120원 이하')).toBeTruthy()
     expect(screen.getByText(/10% 이상 싸고 15분 넘게 늦어지지 않을 때만/)).toBeTruthy()
   })
 
@@ -110,7 +110,7 @@ describe('새 탑승 요청', () => {
     expect(choices).toHaveLength(3)
     for (const choice of choices) check(choice)
     expect(screen.getByText('걸어서 약 3분, 추정')).toBeTruthy()
-    await screen.findByText('15,200원 이하')
+    await screen.findByText('15,120원 이하')
     expect(api.nearbyPoints).toHaveBeenCalledWith({ lat: 37.8, lon: 127.1 })
     fireEvent.click(screen.getByRole('button', { name: '일행 찾기' }))
     await waitFor(() => expect(api.createRequest).toHaveBeenCalledOnce())
@@ -150,9 +150,9 @@ describe('새 탑승 요청', () => {
     render(<RequestForm {...props} />)
     await chooseOrigin(); await chooseDestination()
     check((await screen.findAllByRole('checkbox'))[0])
-    await screen.findByText('15,200원 이하')
+    await screen.findByText('15,120원 이하')
     fireEvent.change(screen.getByLabelText('출발지', { selector: 'input' }), { target: { value: '다른 출발지' } })
-    expect(screen.queryByText('15,200원 이하')).toBeNull()
+    expect(screen.queryByText('15,120원 이하')).toBeNull()
     expect(screen.getByRole('button', { name: '일행 찾기' }).disabled).toBe(true)
     expect(screen.queryAllByRole('checkbox')).toHaveLength(0)
   })

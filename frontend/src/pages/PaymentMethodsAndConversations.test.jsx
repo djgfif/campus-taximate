@@ -196,7 +196,7 @@ describe('요청 작성 중 결제수단 가드', () => {
     )
     await fillRoute()
     fireEvent.change(screen.getByLabelText('일행이 알아볼 메모 (선택)'), { target: { value: '검은 백팩' } })
-    await screen.findByText('15,200원 이하')
+    await screen.findByText('15,120원 이하')
     fireEvent.click(screen.getByRole('button', { name: '일행 찾기' }))
     expect(await screen.findByText('결제수단을 먼저 등록해 주세요')).toBeTruthy()
     expect(props.onClose).not.toHaveBeenCalled()

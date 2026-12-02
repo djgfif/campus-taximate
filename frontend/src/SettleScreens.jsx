@@ -112,7 +112,7 @@ export function PayerInput({ party, now, run, onDone, onLater, onUpdated }) {
               : '확정 금액의 절반보다 낮거나 내 확정 분담금보다 적으면 관리자가 영수증을 확인해요. 금액이 맞으면 그대로 입력해 주세요.')
             : '금액과 영수증을 다시 확인해 주세요. 금액이 맞으면 그대로 입력할 수 있어요.'}</Say>
         : <p className="note">{expectedLabel} {won(party.expectedTotal)}</p>}
-      {postpaid && <p className="note">실제 요금 기준 구간 비율 분담이에요. 각자 낼 돈은 입력한 요금으로 다시 계산돼요.</p>}
+      {postpaid && <p className="note">실제 요금 기준 혼자 요금 비율 분담이에요. 각자 낼 돈은 입력한 요금으로 다시 계산돼요.</p>}
       <ReceiptField file={receipt} onChange={setReceipt} />
       {!wide && shares && <Rows items={shares.map((s) => [s.payer ? '나 (결제자)' : s.nickname, won(s.amount)])} />}
       {payback != null && (postpaid
@@ -249,7 +249,7 @@ export function PostpaidConfirmCard({ party, myId, now, onUpdated, clientKey = i
         <span className="payment-hint">혼자 탈 때 예상 요금보다 {won(party.mySoloFare - order.amount)} 덜 내요</span>
       )}
     </div>
-    <p>실제 요금을 구간 비율로 나눈 금액이에요. 확인하면 바로 결제돼요.</p>
+    <p>실제 요금을 혼자 요금 비율로 나눈 금액이에요. 확인하면 바로 결제돼요.</p>
     <Rows items={[
       objection && autoAt && ['6시간 자동 확정 마감', formatDateTime(autoAt)],
       !objection && order.deadlineAt && ['24시간 결제 기한', formatDateTime(order.deadlineAt)],
