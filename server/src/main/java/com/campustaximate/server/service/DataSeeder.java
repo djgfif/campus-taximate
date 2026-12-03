@@ -45,13 +45,20 @@ public class DataSeeder implements ApplicationRunner {
     private final org.springframework.core.env.Environment environment;
     private final com.campustaximate.server.common.SchoolSeedConfiguration seeds;
     private final com.campustaximate.server.common.DemoDropoffConfiguration demoConfig;
+    private final com.campustaximate.server.common.AppClock clock;
 
     @Value("${app.demo.enabled}")
     private boolean demo;
+    @Value("${app.demo.initial-time:}")
+    private String initialTime;
 
     @Override
     public void run(ApplicationArguments args) {
         demo = demo && environment.acceptsProfiles(org.springframework.core.env.Profiles.of("demo"));
+        if (demo && initialTime != null && !initialTime.isBlank()) {
+            clock.moveTo(java.time.OffsetDateTime.parse(initialTime.trim()).toInstant());
+            log.info("시연 시작 시각을 {}로 설정했습니다.", initialTime.trim());
+        }
         if (schools.count() == 0) {
             if (seeds.getSchools().isEmpty()) {
                 log.warn("app.schools 설정이 비어 있어 학교를 만들지 않았습니다. 학교가 없으면 아무도 가입할 수 없습니다.");

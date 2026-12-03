@@ -297,7 +297,7 @@ export default function App() {
       {me && !me.needsPassword && !resetting && !me.needsProfile && presenter && (
         <DemoLayout onBack={() => navigate('/')}>
           <Suspense fallback={<LoadingScreen />}>
-            <DemoPresenter now={state?.now} run={run} parties={state?.parties || []} accounts={demoAccounts} />
+            <DemoPresenter now={state?.now} run={run} parties={state?.parties || []} accounts={demoAccounts} config={config} />
           </Suspense>
         </DemoLayout>
       )}

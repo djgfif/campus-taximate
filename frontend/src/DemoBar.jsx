@@ -19,11 +19,20 @@ export const SCENES = [
   { title: '비율대로 정산 끝', statuses: ['SETTLED', 'COMPLETED'] },
 ]
 
+export const POSTPAID_SCENES = [
+  { title: '길 올리고 일행 찾기', statuses: [] },
+  { title: '승차 지점에 모이기', statuses: ['READY', 'PAYER_PENDING'] },
+  { title: '택시 탔는지 확인', statuses: ['RIDE_UNCONFIRMED'] },
+  { title: '실제 요금 입력', statuses: ['AWAITING_FARE'] },
+  { title: '요금 확인·결제 기간', statuses: ['OBJECTION_WINDOW', 'REVIEW_PENDING'] },
+  { title: '비율대로 정산 끝', statuses: ['SETTLED', 'COMPLETED'] },
+]
+
 /** 일행 상태로 장면 번호(0부터)를 고른다. 일행이 없으면 첫 장면이다. */
-export const sceneOf = (party) => {
+export const sceneOf = (party, scenes = SCENES) => {
   if (!party) return 0
-  const index = SCENES.findIndex((scene) => scene.statuses.includes(party.status))
-  return index < 0 ? SCENES.length - 1 : index
+  const index = scenes.findIndex((scene) => scene.statuses.includes(party.status))
+  return index < 0 ? scenes.length - 1 : index
 }
 
 /** 지금 장면의 제목과 "무엇을 눌러 보면 되는지". */
@@ -56,11 +65,11 @@ const CHANNEL = 'taximate-demo'
 const openChannel = () => (typeof BroadcastChannel === 'function' ? new BroadcastChannel(CHANNEL) : null)
 
 /** 시연 동작 이후 지금 일행과 장면을 읽는다. 일행이 없으면 첫 장면이다. */
-async function readScene() {
+async function readScene(scenes = SCENES) {
   const status = await api.demoStatus().catch(() => null)
   const id = status?.partyId
   const party = id ? await api.party(id).catch(() => null) : null
-  return { id: id || null, scene: sceneOf(party), title: party ? guide(party)[0] : SCENES[0].title }
+  return { id: id || null, scene: sceneOf(party, scenes), title: party ? guide(party)[0] : scenes[0].title }
 }
 
 /**
@@ -69,6 +78,7 @@ async function readScene() {
  */
 export function DemoPanel({ now, run, parties = [], accounts = null, onScene, config = null }) {
   const postpaid = Number(config?.paymentFlowVersion || 0) >= 3
+  const scenes = postpaid ? POSTPAID_SCENES : SCENES
   const passengerLabel = postpaid ? '후불 결제 동승자' : '선결제하는 일행'
   const [role, setRole] = useState('PAYER')
   const [progress, setProgress] = useState(null)
@@ -94,16 +104,16 @@ export function DemoPanel({ now, run, parties = [], accounts = null, onScene, co
         return result
       })
       setReload((n) => n + 1)
-      if (changesScene && onScene) onScene(await readScene())
+      if (changesScene && onScene) onScene(await readScene(scenes))
     } finally { acting.current = false; setBusy(false) }
   }
   // 서버가 알려 준 일행을 먼저, 아직 모르면 내 첫 일행을 쓴다.
   const party = progress ? parties.find((p) => p.id === progress.partyId) || null : parties[0] || null
-  const scene = sceneOf(party)
+  const scene = sceneOf(party, scenes)
   const [title, hint] = guide(party)
   return <>
     <section className="demo-now" aria-label="지금 장면" aria-live="polite">
-      <p className="note">장면 {scene + 1} / {SCENES.length}, 시연 시각 {formatDateTime(progress?.now || now)}</p>
+      <p className="note">장면 {scene + 1} / {scenes.length}, 시연 시각 {formatDateTime(progress?.now || now)}</p>
       <h3>{title}</h3>
       <p>{hint}</p>
       {progress?.investigations?.map((c) => <p className="note" key={c.memberId}>{c.nickname || '일행'}님: {caseLabels[c.status] || '확인 중'}, {formatDateTime(c.deadlineAt)}까지</p>)}
@@ -116,7 +126,7 @@ export function DemoPanel({ now, run, parties = [], accounts = null, onScene, co
       <Btn disabled={busy} onClick={act(() => api.demoMatch(role))}>일행 만들기</Btn>
     </>}
     <ol className="demo-scenes" aria-label="장면 순서">
-      {SCENES.map((s, i) => <li key={s.title} className={i < scene ? 'done' : i === scene ? 'now' : ''} aria-current={i === scene ? 'step' : undefined}>
+      {scenes.map((s, i) => <li key={s.title} className={i < scene ? 'done' : i === scene ? 'now' : ''} aria-current={i === scene ? 'step' : undefined}>
         <span>{i + 1} {s.title}</span>
         {i < scene ? <Check size={16} aria-label="지남" /> : i === scene ? <small>지금</small> : null}
       </li>)}
@@ -210,7 +220,7 @@ export default function DemoBar({ now, run, refresh, parties = [], accounts = nu
 }
 
 /** 발표자 창(/presenter). 관객 창과 같은 계정으로 따로 띄워 두고, 여기서 누르면 관객 창이 따라 바뀐다. */
-export function DemoPresenter({ now, run, parties, accounts }) {
+export function DemoPresenter({ now, run, parties, accounts, config = null }) {
   const channel = useRef(null)
   const [last, setLast] = useState(null)
   useEffect(() => {
@@ -226,7 +236,7 @@ export function DemoPresenter({ now, run, parties, accounts }) {
       <p className="note">관객에게 보이는 창은 따로 띄워 두세요. 여기서 장면을 바꾸면 그 창이 자막과 함께 따라 바뀌어요.</p>
     </header>
     {last && <p className="presenter-last">방금 보낸 장면: {last.scene + 1} {last.title}</p>}
-    <DemoPanel now={now} run={run} parties={parties} accounts={accounts} onScene={(info) => {
+    <DemoPanel now={now} run={run} parties={parties} accounts={accounts} config={config} onScene={(info) => {
       setLast(info)
       channel.current?.postMessage({ type: 'scene', info })
     }} />

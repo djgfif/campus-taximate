@@ -42,6 +42,8 @@ services:
       APP_DEMO_RESET_DATABASE: "true"
       # 시연은 모의 결제기를 쓰므로 토스 키를 비운다.
       TOSS_SECRET_KEY: ""
+      # 필요 시 낮 시간대 등으로 시연 시작 시각을 고정한다 (예: 2026-12-03T15:00:00+09:00).
+      APP_DEMO_INITIAL_TIME: ${APP_DEMO_INITIAL_TIME:-}
     # 시연은 이 컴퓨터에서만 연다. 모든 주소([::])로 열면 WSL2 localhost 중계(wslrelay)가
     # [::1]:8080을 가로채 http://localhost:8080 연결이 끊긴다. 카카오 지도는 localhost만 허용한다.
     # [::1]도 직접 열어야 localhost가 IPv6에서 거절 후 IPv4로 넘어가는 지연(약 0.2초)이 없다.

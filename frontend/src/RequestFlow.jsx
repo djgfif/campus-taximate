@@ -205,7 +205,11 @@ export function RequestForm({ initial, config, now, run, onClose, schoolDestinat
   const minSaving = config?.rules?.minSavingRate ?? 0.1
   const maxDelay = config?.rules?.maxDelayMinutes ?? 15
   const waitingLabel = schoolDestination ? '등교하는 학생' : '하교하는 학생'
-  const ready = origin.point && origin.name.trim() && destination.point && destination.name.trim() && selected.length > 0 && (instant || chosenStart && chosenArrival)
+  const samePlace = Boolean(origin.point && destination.point
+    && Math.abs(origin.point.lat - destination.point.lat) < 0.0005
+    && Math.abs(origin.point.lon - destination.point.lon) < 0.0005
+    && origin.name.trim() === destination.name.trim())
+  const ready = !samePlace && origin.point && origin.name.trim() && destination.point && destination.name.trim() && selected.length > 0 && (instant || chosenStart && chosenArrival)
   const body = ready ? {
     direction: 'FROM_HUB', mode, timeBasis: effectiveBasis, origin: { ...origin.point, name: origin.name }, pointIds: selected,
     pointName: destination.name, pointLat: destination.point.lat, pointLon: destination.point.lon, memo,
@@ -264,7 +268,8 @@ export function RequestForm({ initial, config, now, run, onClose, schoolDestinat
       {/* 요청 전에 정확한 몫은 알 수 없다(누구와 묶일지 모름). 대신 매칭 규칙이 보장하는 상한을 보여 준다. */}
       <p className="foot-sum" aria-live="polite">{preview.data
         ? <>혼자 <s>{won(preview.data.soloFare)}</s> → 같이 타면 <b>{won(shareCap(preview.data.soloFare, minSaving))} 이하</b></>
-        : ready ? '요금 계산 중…' : '어디서 어디로 가는지 먼저 골라 주세요'}</p>
+        : samePlace ? '출발지와 도착지가 같아요. 다른 도착지를 골라 주세요'
+          : ready ? '요금 계산 중…' : '어디서 어디로 가는지 먼저 골라 주세요'}</p>
       <p className="foot-rule">{preview.data
         ? `${Math.round(minSaving * 100)}% 이상 싸고 ${maxDelay}분 넘게 늦어지지 않을 때만 일행이 돼요. 결과는 ${formatTime(preview.data.resultBy)}까지 알려 드려요.`
         : `늦어져도 ${maxDelay}분 이내, 혼자보다 ${Math.round(minSaving * 100)}% 이상 쌀 때만 일행이 돼요.`}</p>

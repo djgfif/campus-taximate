@@ -257,8 +257,9 @@ public class DemoService {
             PartyService.PartyView payerView = isSample(party.payerId(), memberId)
                     ? partyService.view(party.payerId(), party.id()) : null;
             if (payerView != null && payerView.canSettle()) {
+                boolean postpaid = payerView.paymentFlowVersion() >= 3;
                 settlementService.submitForDemo(party.payerId(), party.id(), party.expectedTotal(),
-                        "OO은행", "000-0000-0000");
+                        postpaid ? null : "OO은행", postpaid ? null : "000-0000-0000");
             }
             PartyService.PartyView current = partyService.view(memberId, party.id());
             if (current.settlement() == null) {

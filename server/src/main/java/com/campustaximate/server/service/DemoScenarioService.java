@@ -196,7 +196,7 @@ public class DemoScenarioService {
         var stop=dropoffs.at(1);
         var start=AppClock.nextSlotAfter(clock.now()).plusSeconds(3600);
         rideRequests.create(actor,new RideRequestService.NewRequest(Direction.FROM_HUB,hub.getId(),instant?null:start,instant?null:start.plusSeconds(3600),null,
-                stop.name(),stop.lat(),stop.lon(),"시연 사용자",instant?RequestMode.INSTANT:RequestMode.RESERVATION,TimeBasis.DEPART,null,null,10));
+                stop.name(),stop.lat(),stop.lon(),"검은 패딩 입었어요",instant?RequestMode.INSTANT:RequestMode.RESERVATION,TimeBasis.DEPART,null,null,10));
     }
     private PartyService.PartyView prepare(long actor,DemoService.Role role,boolean instant) {
         var p=parties.openParties(actor).stream().filter(v->List.of(PartyStatus.PREPAYING,PartyStatus.READY).contains(v.status())).findFirst().orElse(null);
