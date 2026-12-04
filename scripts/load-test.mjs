@@ -1,6 +1,7 @@
 // NFR-01 측정: 요청 등록·조회 API p95 ≤ 1초 (동시 10명, 1,000회).
 // 시연 서버를 카카오 키 없이(모의 경로, 외부 API 응답 고정) 띄우고 실행한다.
-//   RATE_LIMIT_ENABLED=false SPRING_PROFILES_ACTIVE=demo java -jar server/target/server-0.1.0.jar --app.kakao.rest-key=
+//   RATE_LIMIT_ENABLED=false SPRING_PROFILES_ACTIVE=demo,mysql java -jar server/target/server-0.1.0.jar --app.kakao.rest-key=
+//   (MySQL은 127.0.0.1:3307 기본값, 다른 주소면 DB_URL 지정. demo 단독은 H2 메모리 DB라 보고 수치에 쓰지 않는다)
 //   node scripts/load-test.mjs [기본 http://localhost:8080] [총 요청 수, 기본 1000] [동시 사용자, 기본 10]
 // 시연 계정 8개(demo-f1~f4, demo-m1~m4)는 등록→조회→취소를, 9번째부터는 같은 계정의 새 세션으로 조회만 한다
 // (회원당 진행 중 요청은 1개라 같은 계정으로 동시에 등록할 수 없다).
