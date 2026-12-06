@@ -1,7 +1,7 @@
 # 캠퍼스 택시메이트 (Campus Taximate) — 설계 문서 안내
 
 > **팀명:** 택시타는사람들 (대진대학교 컴퓨터공학과 캡스톤디자인)
-> **기준일:** 2026-11-25 (v2.0 설계 기준)
+> **기준일:** 2026-12-06 (제출본 · 설계 기준 v2.0, 정산 흐름 v3)
 
 문제 정의부터 요구사항, 유스케이스, 3계층 아키텍처·정산 의사결정, 요구사항 추적표, 법적 유효 범위까지 **단일 기준 명세**로 정리한 문서입니다.
 
@@ -25,12 +25,17 @@
 1. **3계층 독립 구조:** `Matching Engine(순수 Java)` · `Fare Allocation Engine(순수 Java)` · `Payment & Settlement Adapter`를 분리해 결제 방식이 바뀌어도 핵심 도메인이 흔들리지 않게 설계.
 2. **자동 매칭 검증:** 회차별 완전탐색 최적해 대비 손실 `0.00~0.03%p`(C8), 2~3명 마감 대기 우위(C11), 지연 15분·절약 10% 기준 8/9 파레토 경계(C13).
 3. **정산 정책 진화:** `115~125% 선결제`의 잦은 부분환불(77~95%, C10)과 `확정 분담금·적립금`의 초과 납부·공통 충격 적자 위험(C11·C14)을 확인한 뒤, **적립금 폐지 · 실제 요금 비율 · 운행 뒤 실제 요금 정산**으로 수렴.
-4. **테스트 기준선 (2026-12-02 실측):** 자동 테스트 **1,004건 전원 통과** (핵심 878건 = 매칭 엔진 77 · 서버 595[MySQL 포함] · 프런트 206, E2E 8 · 실험 118 — [verification-2026-12-02.md](verification-2026-12-02.md)), API p95 **46~117ms**(12/04 MySQL 재측정 — [verification-2026-12-04.md](verification-2026-12-04.md)), 매칭 100건 **최대 0.49초**, 동시 확정 100회 중복 **0건**.
+4. **테스트 기준선 (2026-12-02 실측, 12/06 재확인):** 자동 테스트 **1,004건 전원 통과** (핵심 878건 = 매칭 엔진 77 · 서버 595[MySQL 포함] · 프런트 206, E2E 8 · 실험 118 — [verification-2026-12-02.md](verification/verification-2026-12-02.md), 제출 전 재검증 [verification-2026-12-06.md](verification/verification-2026-12-06.md)), API p95 **46~117ms**(12/04 MySQL 재측정 — [verification-2026-12-04.md](verification/verification-2026-12-04.md)), 매칭 100건 **최대 0.49초**, 동시 확정 100회 중복 **0건**.
 
 ---
 
-## 기존 이력 문서 (참고·보존)
-- [openapi.json](openapi.json) — 현행 REST API 명세
-- [boarding-and-completion-spec.md](boarding-and-completion-spec.md) — S45 탑승 인증·운행·소명 규칙
-- [completion-status.md](completion-status.md) — 3~4차 피드백 반영 관리표
-- [service-boundary.md](service-boundary.md) — 3차 법적 검토 초안 *(최신 기준은 [legal-scope.md](05-submission/legal-scope.md))*
+## 그 밖의 문서
+
+| 위치 | 내용 |
+|---|---|
+| [openapi.json](openapi.json) | 현행 REST API 명세 (시연 실행 중 `/swagger-ui.html`에서도 볼 수 있다) |
+| [boarding-and-completion-spec.md](boarding-and-completion-spec.md) | S45 탑승 인증·운행·소명 규칙 |
+| [completion-status.md](completion-status.md) | 교수 피드백·팀원 제안·추가 결함별 완료 관리표 |
+| [verification/](verification) | 날짜별 실제 실행 검증 기록 (11/19 ~ 12/06) |
+| [final-presentation/](final-presentation) | 최종 발표 구성 계획 |
+| [archive/](archive) | 3차(선결제 방식) 시기 문서. 현재 동작과 다른 부분이 있어 참고용으로만 보존 |

@@ -2,7 +2,7 @@
 
 > **기준 문서:** [service-overview.md](../01-product/service-overview.md) · [architecture-and-policy.md](../03-design/architecture-and-policy.md) · [traceability.md](../02-requirements/traceability.md)
 > 40개 FR 중 **32개는 현행 구현을 그대로 보존**하고, **3계층 결제·정산 8개 FR**과 **프런트엔드 정보 구조**만 단계적으로 전환한다.
-> **진행 상태:** 1~2단계(후불 정산 v3 및 UI/UX 개편) 구현·검증 완료 (2026-11-28 기준, [verification-2026-11-28.md](../verification-2026-11-28.md) 참고).
+> **진행 상태:** 1~2단계(후불 정산 v3 및 UI/UX 개편) 구현·검증 완료 (2026-11-28 기준, [verification-2026-11-28.md](../verification/verification-2026-11-28.md) 참고).
 
 ---
 
