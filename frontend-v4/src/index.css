@@ -1,0 +1,145 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+
+/*
+ * 택시메이트 v4 디자인 토큰 (docs/03-design/frontend-redesign.md 6장)
+ * - 글자 6단계, 모서리 4단계, 겹침 9단계 밖의 값은 쓰지 않는다.
+ * - 라이트 모드만 지원한다.
+ */
+
+@theme {
+  /* 글자 6단계: 12 / 14 / 16 / 18 / 22 / 28 */
+  --text-*: initial;
+  --text-xs: 12px;
+  --text-xs--line-height: 1.45;
+  --text-sm: 14px;
+  --text-sm--line-height: 1.5;
+  --text-base: 16px;
+  --text-base--line-height: 1.5;
+  --text-lg: 18px;
+  --text-lg--line-height: 1.4;
+  --text-xl: 22px;
+  --text-xl--line-height: 1.3;
+  --text-2xl: 28px;
+  --text-2xl--line-height: 1.25;
+
+  --shadow-sheet: 0 -8px 24px rgb(23 37 33 / 8%);
+  --shadow-float: 0 8px 24px rgb(23 37 33 / 12%);
+
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-info: var(--info);
+  --color-map: var(--map);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+
+  /* 모서리 4단계: 8(입력·칩) / 12(카드) / 20(시트·다이얼로그) / 999(알약) */
+  --radius-sm: 8px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 20px;
+  --radius-2xl: 20px;
+  --radius-3xl: 20px;
+  --radius-4xl: 20px;
+}
+
+:root {
+  --background: #ffffff;
+  --foreground: #172521;
+  --card: #ffffff;
+  --card-foreground: #172521;
+  --popover: #ffffff;
+  --popover-foreground: #172521;
+  --primary: #145a46;
+  --primary-foreground: #ffffff;
+  --secondary: #f0f2ef;
+  --secondary-foreground: #172521;
+  --muted: #f0f2ef;
+  --muted-foreground: #5b6a63;
+  --accent: #e8f2ed;
+  --accent-foreground: #104735;
+  --destructive: #a52c2c;
+  --destructive-soft: #fbecec;
+  --success: #17653b;
+  --success-soft: #e6f4ec;
+  --warning: #89520a;
+  --warning-soft: #fdf3e3;
+  --info: #245b83;
+  --map: #e4e9e3;
+  --border: #e1e6e1;
+  --input: #c8d1ca;
+  --ring: #276aa2;
+  --radius: 12px;
+
+  /* 겹침 9단계 (문서 3.3). z-(--z-modal)처럼 쓴다. */
+  --z-map: 0;
+  --z-sticky: 10;
+  --z-livebar: 20;
+  --z-sheet-modeless: 30;
+  --z-drawer: 40;
+  --z-modal: 50;
+  --z-popover: 60;
+  --z-toast: 70;
+  --z-tooltip: 80;
+
+  /* 앱 셸 치수 */
+  --tabbar-h: 64px;
+  --livebar-h: 56px;
+  --topbar-h: 64px;
+}
+
+@utility num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    word-break: keep-all;
+    letter-spacing: -0.01em;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
